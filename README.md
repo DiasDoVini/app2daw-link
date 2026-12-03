@@ -80,6 +80,10 @@ Abra `App2DAW Link.exe` e, em *Options → Audio/MIDI Settings*, escolha a placa
 
 Testes manuais que faltam automatizar: trocar o dispositivo de saída padrão com *Silenciar original* ligado, e suspender/retomar o PC.
 
+## Licença
+
+A licença do projeto ainda não foi definida. Como o JUCE é usado sob AGPLv3 e o VST3 SDK sob GPLv3, a distribuição precisa de uma licença compatível com GPLv3 e do código-fonte aberto (a recomendação é AGPLv3). Os componentes de terceiros estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Limitações conhecidas
 
 - Só Windows 10 2004+ e Windows 11 (a API não existe em versões antigas).
