@@ -1,4 +1,4 @@
-# App2DAW Link
+﻿# App2DAW Link
 
 Captura o áudio de **qualquer aplicativo do Windows** (navegador, player, jogo, Spotify…) e coloca numa pista da sua DAW, ou processa direto no modo standalone, com EQ, compressor, ambiência, largura estéreo e boost/limiter em tempo real.
 
@@ -24,7 +24,8 @@ App (chrome.exe) ──render──► Windows audio engine ──► alto-falan
 **Silenciar original.** O loopback do Windows é capturado *depois* do volume do app no mixer, então mutar o app também muta a captura. O plugin abaixa o app para −100 dB no mixer (inaudível) e multiplica a captura por 100000. Como tudo é float de 32 bits, o sinal volta idêntico (testado: 0.07439 → 0.07439). O volume original é restaurado:
 - quando você desliga a opção ou troca de fonte;
 - quando o plugin é removido ou a DAW fecha;
-- na próxima abertura, se a DAW travou (arquivo de recuperação em `%APPDATA%\App2DAW Link\ducked\`).
+- se a DAW travar ou for encerrada à força: um processo vigia pequeno (`rundll32` com o próprio plugin, ou o próprio `.exe` no standalone) espera o host terminar e restaura os volumes listados no arquivo de recuperação (`%APPDATA%\App2DAW Link\ducked\`). Isso importa porque o Windows guarda o volume de cada app: sem a restauração, o app continuaria mudo mesmo depois de reaberto;
+- se até o vigia for encerrado, na próxima vez que o plugin abrir.
 
 Há também uma **proteção de pico**: antes de tocar, o plugin varre o buffer e descarta qualquer áudio que passaria de +12 dBFS depois da compensação. Isso cobre, por exemplo, um app que abre uma nova sessão de áudio antes de ser abaixado. Por último vem um limiter com teto de −0.3 dBFS, ligado por padrão.
 
@@ -74,7 +75,10 @@ Abra `App2DAW Link.exe` e, em *Options → Audio/MIDI Settings*, escolha a placa
 |---|---|
 | `a2d_probe` | Testa a captura por processo sem JUCE, incluindo mute e volume no mixer |
 | `a2d_engine_test <arquivo.wav>` | Roda o processador real em tempo real contra um processo tocando o WAV. Verifica captura, silenciar/restaurar e ausência de picos |
+| `a2d_safety_test` | Segurança do volume: duas instâncias, liga/desliga rápido, troca de fonte, app reiniciado, host encerrado à força (vigia), vigia do plugin via `rundll32` e recuperação sem vigia |
 | `a2d_ui_snapshot <saida.png>` | Renderiza a interface em PNG |
+
+Testes manuais que faltam automatizar: trocar o dispositivo de saída padrão com *Silenciar original* ligado, e suspender/retomar o PC.
 
 ## Limitações conhecidas
 

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.22)
+﻿cmake_minimum_required(VERSION 3.22)
 
 project(App2DAWLink VERSION 0.1.0 LANGUAGES C CXX)
 
@@ -40,6 +40,7 @@ target_sources(App2DAWLink PRIVATE
     src/capture/ProcessLoopbackCapture.cpp
     src/capture/AudioSessions.cpp
     src/capture/CaptureController.cpp
+    src/capture/VolumeWatchdog.cpp
     src/dsp/FxChain.cpp
     src/PluginProcessor.cpp
     src/PluginEditor.cpp
@@ -90,3 +91,14 @@ add_executable(a2d_ui_snapshot tools/test/ui_snapshot.cpp)
 target_include_directories(a2d_ui_snapshot PRIVATE $<TARGET_PROPERTY:App2DAWLink,INCLUDE_DIRECTORIES>)
 target_compile_definitions(a2d_ui_snapshot PRIVATE $<TARGET_PROPERTY:App2DAWLink,COMPILE_DEFINITIONS>)
 target_link_libraries(a2d_ui_snapshot PRIVATE App2DAWLink)
+
+# Helper that loops a WAV under its own executable name (target app for the safety test).
+add_executable(a2d_tone tools/test/tone_player.cpp)
+target_compile_definitions(a2d_tone PRIVATE UNICODE _UNICODE NOMINMAX)
+
+# Volume-safety test: two instances, toggling, app restart, host killed (watchdog).
+add_executable(a2d_safety_test tools/test/safety_test.cpp)
+target_include_directories(a2d_safety_test PRIVATE $<TARGET_PROPERTY:App2DAWLink,INCLUDE_DIRECTORIES>)
+target_compile_definitions(a2d_safety_test PRIVATE $<TARGET_PROPERTY:App2DAWLink,COMPILE_DEFINITIONS>)
+target_link_libraries(a2d_safety_test PRIVATE App2DAWLink)
+add_dependencies(a2d_safety_test a2d_tone App2DAWLink_VST3)

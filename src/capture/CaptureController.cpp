@@ -1,5 +1,6 @@
 #include "CaptureController.h"
 #include "AudioSessions.h"
+#include "VolumeWatchdog.h"
 
 #ifndef NOMINMAX
  #define NOMINMAX
@@ -209,6 +210,11 @@ void CaptureController::updateVolumes (bool wantDuck, uint32_t targetPid, Captur
     float activeTargetVolume = -1.0f;
     bool registryChanged = false;
     bool volumesJustChanged = false;
+
+    // Before lowering anything, make sure a helper process will restore the
+    // volumes if this host dies without running our destructor.
+    if (wantDuck)
+        VolumeWatchdog::ensureRunning();
 
     std::unique_lock<std::mutex> l (gLock);
 
