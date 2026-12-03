@@ -11,7 +11,19 @@ if(NOT WIN32)
     message(FATAL_ERROR "App2DAW Link uses the Windows application-loopback API and builds on Windows only.")
 endif()
 
-add_subdirectory(external/JUCE)
+# JUCE: use external/JUCE if present (local clone), otherwise fetch the pinned
+# release, so a fresh checkout builds without extra steps.
+set(A2D_JUCE_VERSION 8.0.9)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/external/JUCE/CMakeLists.txt")
+    add_subdirectory(external/JUCE)
+else()
+    include(FetchContent)
+    FetchContent_Declare(JUCE
+        GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+        GIT_TAG        ${A2D_JUCE_VERSION}
+        GIT_SHALLOW    TRUE)
+    FetchContent_MakeAvailable(JUCE)
+endif()
 
 # Optional: point this at an extracted Steinberg ASIO SDK to enable ASIO in the standalone app.
 set(A2D_ASIO_SDK_DIR "" CACHE PATH "Path to the Steinberg ASIO SDK (optional)")

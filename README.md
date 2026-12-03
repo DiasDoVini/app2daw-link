@@ -33,10 +33,9 @@ Há também uma **proteção de pico**: antes de tocar, o plugin varre o buffer 
 
 ## Compilar
 
-Requisitos: Visual Studio 2022 (Build Tools com C++), Windows SDK 10.0.20348 ou mais novo, CMake ≥ 3.22. O JUCE 8.0.9 fica em `external/JUCE`.
+Requisitos: Visual Studio 2022 (Build Tools com C++), Windows SDK 10.0.20348 ou mais novo, CMake ≥ 3.22 e git. O CMake usa o JUCE de `external/JUCE` se a pasta existir. Se não existir, ele baixa o JUCE 8.0.9 sozinho na configuração (FetchContent). Para manter uma cópia local, rode antes `git clone --depth 1 --branch 8.0.9 https://github.com/juce-framework/JUCE.git external/JUCE`.
 
 ```powershell
-git clone --depth 1 --branch 8.0.9 https://github.com/juce-framework/JUCE.git external/JUCE
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release --parallel
 ```
