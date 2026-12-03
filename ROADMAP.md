@@ -1,7 +1,7 @@
 # App2DAW Link: roadmap de lançamento
 
 <!-- pm:kanban-note -->
-> **Acompanhamento:** o andamento de cada item deste roadmap fica no kanban local (`pm status`; veja a seção "Gestão do projeto" no CLAUDE.md). Este arquivo é a estratégia; o quadro é o estado.
+> **Acompanhamento:** o andamento de cada item deste roadmap fica no quadro kanban do mantenedor. Este arquivo é a estratégia; o quadro é o estado.
 
 Auditoria de 2026-12-03, feita só por leitura (sem build, sem testes executados, sem alteração de código).
 
