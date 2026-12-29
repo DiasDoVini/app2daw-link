@@ -4,8 +4,6 @@
 
 Captures the audio of **any Windows application** (browser, player, game, Spotify…) and puts it on a track in your DAW, or processes it directly in standalone mode, with EQ, compressor, ambience, stereo width and boost/limiter in real time.
 
-![UI](docs/ui.png)
-
 - **No virtual driver.** It uses the *application loopback* API of Windows 10 (2004+) and Windows 11, which captures a process and its child processes (for example, all Chrome tabs).
 - **VST3** (tested with Ableton Live 12) and **Standalone** (outputs to any sound card via WASAPI/DirectSound, and via ASIO if you build with the SDK).
 
@@ -46,12 +44,12 @@ What the build produces:
 - `build\App2DAWLink_artefacts\Release\VST3\App2DAW Link.vst3`
 - `build\App2DAWLink_artefacts\Release\Standalone\App2DAW Link.exe`
 
-**ASIO (optional, standalone only):** download Steinberg's ASIO SDK and configure with `-DA2D_ASIO_SDK_DIR=C:\caminho\asiosdk`.
+**ASIO (optional, standalone only):** download Steinberg's ASIO SDK and configure with `-DA2D_ASIO_SDK_DIR=C:\path\to\asiosdk`.
 
 ### Install the VST3 (PowerShell as administrator)
 
 ```powershell
-Copy-Item -Recurse -Force "C:\Users\Vini\Dev\App2DAW link\build\App2DAWLink_artefacts\Release\VST3\App2DAW Link.vst3" "C:\Program Files\Common Files\VST3\"
+Copy-Item -Recurse -Force "build\App2DAWLink_artefacts\Release\VST3\App2DAW Link.vst3" "C:\Program Files\Common Files\VST3\"
 ```
 
 Then, in Ableton: *Preferences → Plug-ins → Use VST3 System Folder* turned on → *Rescan*.
@@ -66,6 +64,10 @@ Then, in Ableton: *Preferences → Plug-ins → Use VST3 System Folder* turned o
 
 The source is saved in the project by executable name. If the app is closed and opened again, the plugin reconnects by itself.
 
+## Language
+
+The interface is in **English** by default. Pick **Português (Brasil)** in the language box at the top right of the plugin window; the choice is saved with the project/plugin state. The language setting is shared by all plugin instances in the same host process.
+
 ## Using standalone
 
 Open `App2DAW Link.exe` and, under *Options → Audio/MIDI Settings*, choose the output sound card. Select the app in **Source**. The standalone's audio input is off the mix by default (*Mix track input*).
@@ -75,9 +77,9 @@ Open `App2DAW Link.exe` and, under *Options → Audio/MIDI Settings*, choose the
 | Target | What it does |
 |---|---|
 | `a2d_probe` | Tests per-process capture without JUCE, including mute and mixer volume |
-| `a2d_engine_test <arquivo.wav>` | Runs the real processor in real time against a process playing the WAV. Checks capture, mute/restore and absence of peaks |
+| `a2d_engine_test <file.wav>` | Runs the real processor in real time against a process playing the WAV. Checks capture, mute/restore and absence of peaks |
 | `a2d_safety_test` | Volume safety: two instances, fast on/off, source switching, restarted app, host killed (watchdog), plugin watchdog via `rundll32` and recovery without a watchdog |
-| `a2d_ui_snapshot <saida.png>` | Renders the interface to PNG |
+| `a2d_ui_snapshot <output.png>` | Renders the interface to PNG |
 
 Manual tests still to be automated: switching the default output device with *Mute original* on, and suspending/resuming the PC.
 

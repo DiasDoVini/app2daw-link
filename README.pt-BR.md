@@ -51,7 +51,7 @@ O que sai da build:
 ### Instalar o VST3 (PowerShell como administrador)
 
 ```powershell
-Copy-Item -Recurse -Force "C:\Users\Vini\Dev\App2DAW link\build\App2DAWLink_artefacts\Release\VST3\App2DAW Link.vst3" "C:\Program Files\Common Files\VST3\"
+Copy-Item -Recurse -Force "build\App2DAWLink_artefacts\Release\VST3\App2DAW Link.vst3" "C:\Program Files\Common Files\VST3\"
 ```
 
 Depois, no Ableton: *Preferências → Plug-ins → Use VST3 System Folder* ligado → *Rescan*.
@@ -65,6 +65,10 @@ Depois, no Ableton: *Preferências → Plug-ins → Use VST3 System Folder* liga
 5. **Mixar entrada da pista** soma o que já chega na pista, como um microfone ou guitarra, com o áudio do app. É útil para tocar junto com backing tracks.
 
 A fonte fica salva no projeto pelo nome do executável. Se o app for fechado e aberto de novo, o plugin reconecta sozinho.
+
+## Idioma
+
+A interface vem em **inglês** por padrão. Escolha **Português (Brasil)** na caixa de idioma no canto superior direito da janela do plugin; a escolha é salva junto com o estado do plugin/projeto e vale para todas as instâncias no mesmo processo do host.
 
 ## Usar standalone
 
