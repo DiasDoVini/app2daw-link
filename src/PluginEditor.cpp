@@ -3,7 +3,8 @@
 using namespace a2d;
 
 //==============================================================================
-Knob::Knob (juce::AudioProcessorValueTreeState& s, const juce::String& paramId, const juce::String& caption, juce::Colour colour)
+Knob::Knob (juce::AudioProcessorValueTreeState& s, const juce::String& paramId, const char* captionKey, juce::Colour colour)
+    : key (captionKey)
 {
     slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 74, 18);
@@ -13,7 +14,7 @@ Knob::Knob (juce::AudioProcessorValueTreeState& s, const juce::String& paramId, 
     slider.setRotaryParameters (juce::degreesToRadians (225.0f), juce::degreesToRadians (495.0f), true);
     addAndMakeVisible (slider);
 
-    label.setText (caption, juce::dontSendNotification);
+    label.setText (tr (key), juce::dontSendNotification);
     label.setJustificationType (juce::Justification::centred);
     label.setFont (juce::FontOptions (12.5f));
     label.setColour (juce::Label::textColourId, Colours::textDim);
@@ -41,6 +42,16 @@ Knob::Knob (juce::AudioProcessorValueTreeState& s, const juce::String& paramId, 
     }
 }
 
+void Knob::retranslate()
+{
+    label.setText (tr (key), juce::dontSendNotification);
+}
+
+void Switch::retranslate()
+{
+    setButtonText (tr (key));
+}
+
 void Knob::resized()
 {
     auto r = getLocalBounds();
@@ -48,9 +59,10 @@ void Knob::resized()
     slider.setBounds (r);
 }
 
-Switch::Switch (juce::AudioProcessorValueTreeState& s, const juce::String& paramId, const juce::String& text)
+Switch::Switch (juce::AudioProcessorValueTreeState& s, const juce::String& paramId, const char* textKey)
+    : key (textKey)
 {
-    setButtonText (text);
+    setButtonText (tr (key));
     attachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (s, paramId, *this);
 }
 
@@ -142,45 +154,39 @@ void StereoMeter::paint (juce::Graphics& g)
 //==============================================================================
 App2DAWEditor::App2DAWEditor (App2DAWProcessor& p)
     : AudioProcessorEditor (p), proc (p),
-      silenceSwitch (p.apvts, "silence", "Silenciar original"),
-      mixInputSwitch (p.apvts, "mixInput", "Mixar entrada da pista"),
-      bypassSwitch (p.apvts, "bypass", "Bypass efeitos"),
+      silenceSwitch (p.apvts, "silence", "Mute original"),
+      mixInputSwitch (p.apvts, "mixInput", "Mix track input"),
+      bypassSwitch (p.apvts, "bypass", "Bypass effects"),
       latencyKnob (p.apvts, "latency", "Buffer", Colours::accent2),
-      inGainKnob (p.apvts, "inGain", "Ganho entrada", Colours::accent2),
-      eqSwitch (p.apvts, "eqOn", "EQUALIZADOR"),
+      inGainKnob (p.apvts, "inGain", "Input gain", Colours::accent2),
+      eqSwitch (p.apvts, "eqOn", "EQUALIZER"),
       eqCurve (p.getFx()),
-      hpf (p.apvts, "hpfFreq", "Corte grave"),
-      lowF (p.apvts, "lowFreq", "Grave Hz"), lowG (p.apvts, "lowGain", "Grave"),
-      lmF (p.apvts, "lmFreq", "Med-grave Hz"), lmG (p.apvts, "lmGain", "Med-grave"), lmQ (p.apvts, "lmQ", "Q"),
-      hmF (p.apvts, "hmFreq", "Med-agudo Hz"), hmG (p.apvts, "hmGain", "Med-agudo"), hmQ (p.apvts, "hmQ", "Q"),
-      highF (p.apvts, "highFreq", "Agudo Hz"), highG (p.apvts, "highGain", "Agudo"),
+      hpf (p.apvts, "hpfFreq", "Low cut"),
+      lowF (p.apvts, "lowFreq", "Low Hz"), lowG (p.apvts, "lowGain", "Low"),
+      lmF (p.apvts, "lmFreq", "Low-mid Hz"), lmG (p.apvts, "lmGain", "Low-mid"), lmQ (p.apvts, "lmQ", "Q"),
+      hmF (p.apvts, "hmFreq", "High-mid Hz"), hmG (p.apvts, "hmGain", "High-mid"), hmQ (p.apvts, "hmQ", "Q"),
+      highF (p.apvts, "highFreq", "High Hz"), highG (p.apvts, "highGain", "High"),
       compSwitch (p.apvts, "compOn", "COMPRESSOR"),
-      verbSwitch (p.apvts, "verbOn", "AMBIENCIA"),
+      verbSwitch (p.apvts, "verbOn", "AMBIENCE"),
       limSwitch (p.apvts, "limOn", "Limiter"),
       cThresh (p.apvts, "compThresh", "Threshold"), cRatio (p.apvts, "compRatio", "Ratio"),
       cAttack (p.apvts, "compAttack", "Attack"), cRelease (p.apvts, "compRelease", "Release"),
       cMakeup (p.apvts, "compMakeup", "Makeup"),
-      vSize (p.apvts, "verbSize", "Tamanho"), vDamp (p.apvts, "verbDamp", "Abafar"),
-      vWidth (p.apvts, "verbWidth", "Largura"), vMix (p.apvts, "verbMix", "Mix"),
-      width (p.apvts, "width", "Estereo"), boost (p.apvts, "boost", "Boost", Colours::accent2),
-      outGain (p.apvts, "outGain", "Saida"),
+      vSize (p.apvts, "verbSize", "Size"), vDamp (p.apvts, "verbDamp", "Damp"),
+      vWidth (p.apvts, "verbWidth", "Width"), vMix (p.apvts, "verbMix", "Mix"),
+      width (p.apvts, "width", "Stereo"), boost (p.apvts, "boost", "Boost", Colours::accent2),
+      outGain (p.apvts, "outGain", "Output"),
       inMeter (p.meterInL, p.meterInR, "APP"),
       outMeter (p.meterOutL, p.meterOutR, "OUT")
 {
     setLookAndFeel (&lnf);
 
-    sourceBox.setTextWhenNothingSelected ("Escolha um aplicativo...");
     sourceBox.onChange = [this] { sourceChosen(); };
-    sourceBox.setTooltip ("Aplicativo cujo audio sera capturado (inclui os processos filhos, ex.: abas do navegador).");
     addAndMakeVisible (sourceBox);
 
     refreshButton.onClick = [this] { refreshSources(); };
     addAndMakeVisible (refreshButton);
 
-    silenceSwitch.setTooltip ("Abaixa o app para -100 dB no mixer do Windows (voce so ouve a versao processada) "
-                              "e compensa o ganho aqui dentro. O volume original e restaurado ao desligar/fechar.");
-    mixInputSwitch.setTooltip ("Soma o audio que chega na pista com o audio capturado. Desligado: so o app.");
-    latencyKnob.slider.setTooltip ("Folga do buffer de captura. Menor = menos atraso; maior = mais estavel.");
 
     for (auto* c : std::initializer_list<juce::Component*> {
              &silenceSwitch, &mixInputSwitch, &bypassSwitch, &latencyKnob, &inGainKnob,
@@ -200,7 +206,17 @@ App2DAWEditor::App2DAWEditor (App2DAWProcessor& p)
     grLabel.setJustificationType (juce::Justification::centredRight);
     addAndMakeVisible (grLabel);
 
-    refreshSources();
+    langBox.addItem ("English", 1);
+    langBox.addItem (juce::String (juce::CharPointer_UTF8 ("Portugu\xc3\xaas (Brasil)")), 2);
+    langBox.setSelectedId (i18n::getLanguage() == i18n::Lang::ptBR ? 2 : 1, juce::dontSendNotification);
+    langBox.onChange = [this]
+    {
+        proc.setLanguage (langBox.getSelectedId() == 2 ? i18n::Lang::ptBR : i18n::Lang::en);
+        retranslate();
+    };
+    addAndMakeVisible (langBox);
+
+    retranslate();
     setSize (1000, 640);
     startTimerHz (30);
 }
@@ -210,14 +226,39 @@ App2DAWEditor::~App2DAWEditor()
     setLookAndFeel (nullptr);
 }
 
+void App2DAWEditor::retranslate()
+{
+    sourceBox.setTextWhenNothingSelected (tr ("Choose an application..."));
+    sourceBox.setTooltip (tr ("Application whose audio will be captured (includes child processes, e.g. browser tabs)."));
+    refreshButton.setButtonText (tr ("Refresh"));
+    langBox.setTooltip (tr ("Language"));
+
+    silenceSwitch.setTooltip (tr ("Lowers the app to -100 dB in the Windows mixer (you only hear the processed version) "
+                                  "and compensates the gain in here. The original volume is restored when turned off or closed."));
+    mixInputSwitch.setTooltip (tr ("Adds the audio arriving on the track to the captured audio. Off: app only."));
+    latencyKnob.slider.setTooltip (tr ("Capture buffer headroom. Lower = less delay; higher = more stable."));
+
+    for (auto* c : std::initializer_list<juce::Component*> {
+             &silenceSwitch, &mixInputSwitch, &bypassSwitch, &latencyKnob, &inGainKnob,
+             &eqSwitch, &hpf, &lowF, &lowG, &lmF, &lmG, &lmQ, &hmF, &hmG, &hmQ, &highF, &highG,
+             &compSwitch, &verbSwitch, &limSwitch, &cThresh, &cRatio, &cAttack, &cRelease, &cMakeup,
+             &vSize, &vDamp, &vWidth, &vMix, &width, &boost, &outGain })
+    {
+        if (auto* k = dynamic_cast<Knob*> (c)) k->retranslate();
+        else if (auto* sw = dynamic_cast<Switch*> (c)) sw->retranslate();
+    }
+    refreshSources();
+    repaint();
+}
+
 void App2DAWEditor::refreshSources()
 {
     apps = AudioSessions::listApps();
     const auto target = proc.getCaptureTarget();
 
     sourceBox.clear (juce::dontSendNotification);
-    sourceBox.addItem ("Nenhuma", 1);
-    sourceBox.addItem ("Todo o sistema (exceto este programa)", 2);
+    sourceBox.addItem (tr ("None"), 1);
+    sourceBox.addItem (tr ("Whole system (except this program)"), 2);
 
     int selectedId = target.kind == CaptureTarget::Kind::none ? 1
                    : target.kind == CaptureTarget::Kind::systemExceptHost ? 2 : 0;
@@ -226,8 +267,8 @@ void App2DAWEditor::refreshSources()
     for (size_t i = 0; i < apps.size(); ++i)
     {
         const auto& a = apps[i];
-        if (a.isActive && ! playingHeading)        { sourceBox.addSectionHeading ("Tocando agora"); playingHeading = true; }
-        else if (! a.isActive && ! otherHeading)   { sourceBox.addSectionHeading ("Programas abertos"); otherHeading = true; }
+        if (a.isActive && ! playingHeading)        { sourceBox.addSectionHeading (tr ("Playing now")); playingHeading = true; }
+        else if (! a.isActive && ! otherHeading)   { sourceBox.addSectionHeading (tr ("Open programs")); otherHeading = true; }
 
         juce::String text (a.displayName.c_str());
         const juce::String exe (a.exeName.c_str());
@@ -240,7 +281,7 @@ void App2DAWEditor::refreshSources()
 
     if (target.kind == CaptureTarget::Kind::app && selectedId == 0)
     {
-        sourceBox.addItem (target.displayName + "  (nao esta aberto)", 99);
+        sourceBox.addItem (target.displayName + "  " + tr ("(not running)"), 99);
         selectedId = 99;
     }
     sourceBox.setSelectedId (selectedId, juce::dontSendNotification);
@@ -251,7 +292,7 @@ void App2DAWEditor::sourceChosen()
     const int id = sourceBox.getSelectedId();
     CaptureTarget t;
     if (id == 1)        t.kind = CaptureTarget::Kind::none;
-    else if (id == 2) { t.kind = CaptureTarget::Kind::systemExceptHost; t.displayName = "Sistema"; }
+    else if (id == 2) { t.kind = CaptureTarget::Kind::systemExceptHost; t.displayName = tr ("System"); }
     else if (id >= 100 && id - 100 < (int) apps.size())
     {
         const auto& a = apps[(size_t) (id - 100)];
@@ -279,10 +320,10 @@ void App2DAWEditor::timerCallback()
 
     auto& rd = proc.getReader();
     juce::String stats;
-    stats << "buffer " << juce::String (rd.fillMs.load(), 1) << " ms   drift " << juce::String (rd.ratioPpm.load(), 0)
-          << " ppm   falhas " << (int) rd.underruns.load();
-    if (ctl.getCompensationGain() > 1.5f) stats << "   original silenciado";
-    if (rd.guardTrips.load() > 0) stats << "   protecao de pico: " << (int) rd.guardTrips.load();
+    stats << "buffer " << juce::String (rd.fillMs.load(), 1) << " ms   " << tr ("drift") << " " << juce::String (rd.ratioPpm.load(), 0)
+          << " ppm   " << tr ("dropouts") << " " << (int) rd.underruns.load();
+    if (ctl.getCompensationGain() > 1.5f) stats << "   " << tr ("original muted");
+    if (rd.guardTrips.load() > 0) stats << "   " << tr ("peak protection") << ": " << (int) rd.guardTrips.load();
     statsLabel.setText (stats, juce::dontSendNotification);
 
     const float gr = proc.getFx().gainReductionDb.load();
@@ -308,7 +349,7 @@ void App2DAWEditor::paint (juce::Graphics& g)
     g.drawText ("Link", 116, 12, 60, 30, juce::Justification::centredLeft);
     g.setColour (Colours::textDim);
     g.setFont (juce::FontOptions (12.0f));
-    g.drawText (proc.isStandalone() ? "standalone" : "plugin", 172, 19, 100, 20, juce::Justification::centredLeft);
+    g.drawText (proc.isStandalone() ? tr ("standalone") : tr ("plugin"), 172, 19, 100, 20, juce::Justification::centredLeft);
 
     for (auto r : { sourcePanel, eqPanel, compPanel, verbPanel, outPanel })
     {
@@ -320,8 +361,8 @@ void App2DAWEditor::paint (juce::Graphics& g)
 
     g.setColour (Colours::textDim);
     g.setFont (juce::FontOptions (12.5f, juce::Font::bold));
-    g.drawText ("FONTE", sourcePanel.getX() + 14, sourcePanel.getY() + 8, 100, 18, juce::Justification::centredLeft);
-    g.drawText ("SAIDA", outPanel.getX() + 14, outPanel.getY() + 8, 100, 18, juce::Justification::centredLeft);
+    g.drawText (tr ("SOURCE"), sourcePanel.getX() + 14, sourcePanel.getY() + 8, 100, 18, juce::Justification::centredLeft);
+    g.drawText (tr ("OUTPUT"), outPanel.getX() + 14, outPanel.getY() + 8, 100, 18, juce::Justification::centredLeft);
 }
 
 void App2DAWEditor::resized()
@@ -329,6 +370,8 @@ void App2DAWEditor::resized()
     auto area = getLocalBounds().reduced (14);
 
     auto header = area.removeFromTop (40);
+    langBox.setBounds (header.removeFromRight (130).reduced (0, 8));
+    header.removeFromRight (10);
     outMeter.setBounds (header.removeFromRight (230).reduced (0, 10));
     header.removeFromRight (16);
     inMeter.setBounds (header.removeFromRight (230).reduced (0, 10));

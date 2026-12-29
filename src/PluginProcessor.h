@@ -3,6 +3,7 @@
 #include "capture/CaptureController.h"
 #include "capture/CaptureReader.h"
 #include "dsp/FxChain.h"
+#include "i18n/Tr.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -39,6 +40,8 @@ public:
     //==============================================================================
     void setCaptureTarget (const a2d::CaptureTarget& t);
     a2d::CaptureTarget getCaptureTarget() const { return controller.getTarget(); }
+
+    void setLanguage (a2d::i18n::Lang l);
 
     a2d::CaptureController& getController() noexcept { return controller; }
     a2d::CaptureReader& getReader() noexcept { return reader; }
