@@ -26,24 +26,24 @@ APVTS::ParameterLayout App2DAWProcessor::createLayout()
 
     // Source / routing
     l.add (boolParam ("bypass", "Bypass", false));
-    l.add (boolParam ("silence", "Silenciar original", true));
-    l.add (boolParam ("mixInput", "Mixar entrada da pista", false));
+    l.add (boolParam ("silence", "Mute original", true));
+    l.add (boolParam ("mixInput", "Mix track input", false));
     l.add (floatParam ("latency", "Buffer", 10.0f, 250.0f, 40.0f, 50.0f, "ms"));
-    l.add (floatParam ("inGain", "Ganho de entrada", -24.0f, 24.0f, 0.0f, 0.0f, "dB"));
+    l.add (floatParam ("inGain", "Input gain", -24.0f, 24.0f, 0.0f, 0.0f, "dB"));
 
     // EQ
     l.add (boolParam ("eqOn", "EQ", true));
-    l.add (floatParam ("hpfFreq", "Corte graves (HPF)", 20.0f, 1000.0f, 20.0f, 120.0f, "Hz"));
-    l.add (floatParam ("lowFreq", "Grave freq", 20.0f, 1000.0f, 100.0f, 150.0f, "Hz"));
-    l.add (floatParam ("lowGain", "Grave", -18.0f, 18.0f, 0.0f, 0.0f, "dB"));
-    l.add (floatParam ("lmFreq", "Medio-grave freq", 80.0f, 5000.0f, 400.0f, 600.0f, "Hz"));
-    l.add (floatParam ("lmGain", "Medio-grave", -18.0f, 18.0f, 0.0f, 0.0f, "dB"));
-    l.add (floatParam ("lmQ", "Medio-grave Q", 0.2f, 8.0f, 1.0f, 1.2f));
-    l.add (floatParam ("hmFreq", "Medio-agudo freq", 500.0f, 16000.0f, 3000.0f, 3000.0f, "Hz"));
-    l.add (floatParam ("hmGain", "Medio-agudo", -18.0f, 18.0f, 0.0f, 0.0f, "dB"));
-    l.add (floatParam ("hmQ", "Medio-agudo Q", 0.2f, 8.0f, 1.0f, 1.2f));
-    l.add (floatParam ("highFreq", "Agudo freq", 1000.0f, 20000.0f, 10000.0f, 6000.0f, "Hz"));
-    l.add (floatParam ("highGain", "Agudo", -18.0f, 18.0f, 0.0f, 0.0f, "dB"));
+    l.add (floatParam ("hpfFreq", "Low cut (HPF)", 20.0f, 1000.0f, 20.0f, 120.0f, "Hz"));
+    l.add (floatParam ("lowFreq", "Low freq", 20.0f, 1000.0f, 100.0f, 150.0f, "Hz"));
+    l.add (floatParam ("lowGain", "Low", -18.0f, 18.0f, 0.0f, 0.0f, "dB"));
+    l.add (floatParam ("lmFreq", "Low-mid freq", 80.0f, 5000.0f, 400.0f, 600.0f, "Hz"));
+    l.add (floatParam ("lmGain", "Low-mid", -18.0f, 18.0f, 0.0f, 0.0f, "dB"));
+    l.add (floatParam ("lmQ", "Low-mid Q", 0.2f, 8.0f, 1.0f, 1.2f));
+    l.add (floatParam ("hmFreq", "High-mid freq", 500.0f, 16000.0f, 3000.0f, 3000.0f, "Hz"));
+    l.add (floatParam ("hmGain", "High-mid", -18.0f, 18.0f, 0.0f, 0.0f, "dB"));
+    l.add (floatParam ("hmQ", "High-mid Q", 0.2f, 8.0f, 1.0f, 1.2f));
+    l.add (floatParam ("highFreq", "High freq", 1000.0f, 20000.0f, 10000.0f, 6000.0f, "Hz"));
+    l.add (floatParam ("highGain", "High", -18.0f, 18.0f, 0.0f, 0.0f, "dB"));
 
     // Compressor
     l.add (boolParam ("compOn", "Compressor", false));
@@ -54,17 +54,17 @@ APVTS::ParameterLayout App2DAWProcessor::createLayout()
     l.add (floatParam ("compMakeup", "Makeup", 0.0f, 24.0f, 0.0f, 0.0f, "dB"));
 
     // Ambience
-    l.add (boolParam ("verbOn", "Ambiencia", false));
-    l.add (floatParam ("verbSize", "Tamanho", 0.0f, 1.0f, 0.5f));
-    l.add (floatParam ("verbDamp", "Abafamento", 0.0f, 1.0f, 0.5f));
-    l.add (floatParam ("verbWidth", "Largura reverb", 0.0f, 1.0f, 1.0f));
+    l.add (boolParam ("verbOn", "Ambience", false));
+    l.add (floatParam ("verbSize", "Size", 0.0f, 1.0f, 0.5f));
+    l.add (floatParam ("verbDamp", "Damping", 0.0f, 1.0f, 0.5f));
+    l.add (floatParam ("verbWidth", "Reverb width", 0.0f, 1.0f, 1.0f));
     l.add (floatParam ("verbMix", "Mix", 0.0f, 1.0f, 0.25f));
 
     // Output
-    l.add (floatParam ("width", "Largura estereo", 0.0f, 2.0f, 1.0f));
+    l.add (floatParam ("width", "Stereo width", 0.0f, 2.0f, 1.0f));
     l.add (floatParam ("boost", "Boost", 0.0f, 18.0f, 0.0f, 0.0f, "dB"));
     l.add (boolParam ("limOn", "Limiter", true));
-    l.add (floatParam ("outGain", "Saida", -24.0f, 6.0f, 0.0f, 0.0f, "dB"));
+    l.add (floatParam ("outGain", "Output", -24.0f, 6.0f, 0.0f, 0.0f, "dB"));
 
     return l;
 }
@@ -200,6 +200,7 @@ void App2DAWProcessor::getStateInformation (juce::MemoryBlock& destData)
     src.setProperty ("kind", (int) t.kind, nullptr);
     src.setProperty ("exe", t.exeName, nullptr);
     src.setProperty ("name", t.displayName, nullptr);
+    state.setProperty ("uiLanguage", a2d::i18n::langCode (a2d::i18n::getLanguage()), nullptr);
     state.removeChild (state.getChildWithName ("Source"), nullptr);
     state.appendChild (src, nullptr);
 
@@ -224,7 +225,14 @@ void App2DAWProcessor::setStateInformation (const void* data, int sizeInBytes)
         controller.setTarget (t);
         state.removeChild (src, nullptr);
     }
+    // Language is stored in the plugin state; projects saved before it existed keep the default (English).
+    a2d::i18n::setLanguage (a2d::i18n::langFromCode (state.getProperty ("uiLanguage", "en").toString()));
     apvts.replaceState (state);
+}
+
+void App2DAWProcessor::setLanguage (a2d::i18n::Lang l)
+{
+    a2d::i18n::setLanguage (l);
 }
 
 juce::AudioProcessorEditor* App2DAWProcessor::createEditor()

@@ -2,6 +2,7 @@
 
 #include "PluginProcessor.h"
 #include "capture/AudioSessions.h"
+#include "i18n/Tr.h"
 #include "ui/A2DLookAndFeel.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -9,11 +10,13 @@
 // Rotary knob + caption, bound to a parameter.
 struct Knob : public juce::Component
 {
-    Knob (juce::AudioProcessorValueTreeState& s, const juce::String& paramId, const juce::String& caption,
+    Knob (juce::AudioProcessorValueTreeState& s, const juce::String& paramId, const char* captionKey,
           juce::Colour colour = a2d::Colours::accent);
 
     void resized() override;
+    void retranslate();
 
+    const char* key;
     juce::Slider slider;
     juce::Label label;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
@@ -22,7 +25,9 @@ struct Knob : public juce::Component
 // Section-enable switch bound to a bool parameter.
 struct Switch : public juce::ToggleButton
 {
-    Switch (juce::AudioProcessorValueTreeState& s, const juce::String& paramId, const juce::String& text);
+    Switch (juce::AudioProcessorValueTreeState& s, const juce::String& paramId, const char* textKey);
+    void retranslate();
+    const char* key;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> attachment;
 };
 
@@ -62,6 +67,7 @@ public:
 private:
     void timerCallback() override;
     void refreshSources();
+    void retranslate();
     void sourceChosen();
 
     App2DAWProcessor& proc;
@@ -70,7 +76,8 @@ private:
 
     // source row
     juce::ComboBox sourceBox;
-    juce::TextButton refreshButton { "Atualizar" };
+    juce::TextButton refreshButton;
+    juce::ComboBox langBox;
     Switch silenceSwitch, mixInputSwitch, bypassSwitch;
     juce::Label statusLabel, statsLabel;
     Knob latencyKnob, inGainKnob;

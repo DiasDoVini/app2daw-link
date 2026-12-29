@@ -1,6 +1,7 @@
 #include "CaptureController.h"
 #include "AudioSessions.h"
 #include "VolumeWatchdog.h"
+#include "i18n/Tr.h"
 
 #ifndef NOMINMAX
  #define NOMINMAX
@@ -150,13 +151,13 @@ void CaptureController::tick()
         {
             capture.stop();
             boundPid = 0;
-            setStatus (Status::idle, "Nenhuma fonte selecionada");
+            setStatus (Status::idle, i18n::tr ("No source selected"));
         }
         else if (pid == 0)
         {
             capture.stop();
             boundPid = 0;
-            setStatus (Status::waitingForApp, "Aguardando " + wanted.displayName + " abrir...");
+            setStatus (Status::waitingForApp, i18n::tr ("Waiting for %s to open...").replace ("%s", wanted.displayName));
         }
         else if (! (pid == boundPid && rate == boundRate && wanted == boundTarget
                     && capture.getState() == ProcessLoopbackCapture::State::running))
@@ -176,14 +177,14 @@ void CaptureController::tick()
     {
         case ProcessLoopbackCapture::State::running:
             setStatus (Status::capturing, wanted.kind == CaptureTarget::Kind::app
-                                              ? "Capturando " + wanted.displayName + " (PID " + juce::String ((int) boundPid) + ")"
-                                              : juce::String ("Capturando todo o sistema (exceto este programa)"));
+                                              ? i18n::tr ("Capturing %s (PID %d)").replace ("%s", wanted.displayName).replace ("%d", juce::String ((int) boundPid))
+                                              : i18n::tr ("Capturing the whole system (except this program)"));
             break;
         case ProcessLoopbackCapture::State::failed:
-            setStatus (Status::error, "Erro: " + juce::String (capture.getLastError()));
+            setStatus (Status::error, i18n::tr ("Error: %s").replace ("%s", juce::String (capture.getLastError())));
             break;
         case ProcessLoopbackCapture::State::starting:
-            setStatus (Status::starting, "Iniciando captura...");
+            setStatus (Status::starting, i18n::tr ("Starting capture..."));
             break;
         case ProcessLoopbackCapture::State::stopped:
             break;

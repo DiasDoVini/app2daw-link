@@ -1,91 +1,95 @@
-﻿# App2DAW Link
+﻿**English** | [Português (Brasil)](README.pt-BR.md)
 
-Captura o áudio de **qualquer aplicativo do Windows** (navegador, player, jogo, Spotify…) e coloca numa pista da sua DAW, ou processa direto no modo standalone, com EQ, compressor, ambiência, largura estéreo e boost/limiter em tempo real.
+# App2DAW Link
 
-![UI](docs/ui.png)
+Captures the audio of **any Windows application** (browser, player, game, Spotify…) and puts it on a track in your DAW, or processes it directly in standalone mode, with EQ, compressor, ambience, stereo width and boost/limiter in real time.
 
-- **Sem driver virtual.** Usa a API de *application loopback* do Windows 10 (2004+) e do Windows 11, que captura um processo e os processos filhos dele (por exemplo, todas as abas do Chrome).
-- **VST3** (testado para Ableton Live 12) e **Standalone** (sai em qualquer placa de som via WASAPI/DirectSound, e via ASIO se você compilar com o SDK).
+- **No virtual driver.** It uses the *application loopback* API of Windows 10 (2004+) and Windows 11, which captures a process and its child processes (for example, all Chrome tabs).
+- **VST3** (tested with Ableton Live 12) and **Standalone** (outputs to any sound card via WASAPI/DirectSound, and via ASIO if you build with the SDK).
 
-## Como funciona
+## How it works
 
 ```
-App (chrome.exe) ──render──► Windows audio engine ──► alto-falantes (abaixado a −100 dB)
+App (chrome.exe) ──render──► Windows audio engine ──► speakers (lowered to −100 dB)
                                    │
-                    process loopback (por PID)
+                    process loopback (per PID)
                                    ▼
-                    ring buffer lock-free ──► resampler adaptativo (drift ±0.2%)
+                    lock-free ring buffer ──► adaptive resampler (drift ±0.2%)
                                    ▼
-             ×compensação ► ganho ► EQ 5 bandas ► compressor ► ambiência ► largura ► boost/limiter
+             ×compensation ► gain ► 5-band EQ ► compressor ► ambience ► width ► boost/limiter
                                    ▼
-                     pista do Ableton  /  placa de som (standalone)
+                     Ableton track  /  sound card (standalone)
 ```
 
-**Silenciar original.** O loopback do Windows é capturado *depois* do volume do app no mixer, então mutar o app também muta a captura. O plugin abaixa o app para −100 dB no mixer (inaudível) e multiplica a captura por 100000. Como tudo é float de 32 bits, o sinal volta idêntico (testado: 0.07439 → 0.07439). O volume original é restaurado:
-- quando você desliga a opção ou troca de fonte;
-- quando o plugin é removido ou a DAW fecha;
-- se a DAW travar ou for encerrada à força: um processo vigia pequeno (`rundll32` com o próprio plugin, ou o próprio `.exe` no standalone) espera o host terminar e restaura os volumes listados no arquivo de recuperação (`%APPDATA%\App2DAW Link\ducked\`). Isso importa porque o Windows guarda o volume de cada app: sem a restauração, o app continuaria mudo mesmo depois de reaberto;
-- se até o vigia for encerrado, na próxima vez que o plugin abrir.
+**Mute original.** Windows loopback is captured *after* the app's volume in the mixer, so muting the app also mutes the capture. The plugin lowers the app to −100 dB in the mixer (inaudible) and multiplies the capture by 100000. Since everything is 32-bit float, the signal comes back identical (tested: 0.07439 → 0.07439). The original volume is restored:
+- when you turn the option off or switch source;
+- when the plugin is removed or the DAW closes;
+- if the DAW crashes or is killed: a small watchdog process (`rundll32` with the plugin itself, or the `.exe` itself in standalone) waits for the host to end and restores the volumes listed in the recovery file (`%APPDATA%\App2DAW Link\ducked\`). This matters because Windows remembers each app's volume: without the restoration, the app would stay muted even after being reopened;
+- if even the watchdog is killed, the next time the plugin opens.
 
-Há também uma **proteção de pico**: antes de tocar, o plugin varre o buffer e descarta qualquer áudio que passaria de +12 dBFS depois da compensação. Isso cobre, por exemplo, um app que abre uma nova sessão de áudio antes de ser abaixado. Por último vem um limiter com teto de −0.3 dBFS, ligado por padrão.
+There is also **peak protection**: before playing, the plugin scans the buffer and discards any audio that would exceed +12 dBFS after compensation. This covers, for example, an app that opens a new audio session before being lowered. Last comes a limiter with a −0.3 dBFS ceiling, on by default.
 
-**Drift de clock.** O app toca no clock do Windows e a DAW roda no clock da placa. Um resampler Hermite com controle proporcional mantém o buffer no alvo (knob *Buffer*, padrão 40 ms), sem cliques e sem mudança perceptível de afinação.
+**Clock drift.** The app plays on the Windows clock and the DAW runs on the sound card's clock. A Hermite resampler with proportional control keeps the buffer on target (*Buffer* knob, default 40 ms), with no clicks and no perceptible pitch change.
 
-## Compilar
+## Build
 
-Requisitos: Visual Studio 2022 (Build Tools com C++), Windows SDK 10.0.20348 ou mais novo, CMake ≥ 3.22 e git. O CMake usa o JUCE de `external/JUCE` se a pasta existir. Se não existir, ele baixa o JUCE 8.0.9 sozinho na configuração (FetchContent). Para manter uma cópia local, rode antes `git clone --depth 1 --branch 8.0.9 https://github.com/juce-framework/JUCE.git external/JUCE`.
+Requirements: Visual Studio 2022 (Build Tools with C++), Windows SDK 10.0.20348 or newer, CMake ≥ 3.22 and git. CMake uses the JUCE in `external/JUCE` if the folder exists. If it doesn't, it downloads JUCE 8.0.9 by itself at configure time (FetchContent). To keep a local copy, first run `git clone --depth 1 --branch 8.0.9 https://github.com/juce-framework/JUCE.git external/JUCE`.
 
 ```powershell
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release --parallel
 ```
 
-O que sai da build:
+What the build produces:
 - `build\App2DAWLink_artefacts\Release\VST3\App2DAW Link.vst3`
 - `build\App2DAWLink_artefacts\Release\Standalone\App2DAW Link.exe`
 
-**ASIO (opcional, só no standalone):** baixe o ASIO SDK da Steinberg e configure com `-DA2D_ASIO_SDK_DIR=C:\caminho\asiosdk`.
+**ASIO (optional, standalone only):** download Steinberg's ASIO SDK and configure with `-DA2D_ASIO_SDK_DIR=C:\path\to\asiosdk`.
 
-### Instalar o VST3 (PowerShell como administrador)
+### Install the VST3 (PowerShell as administrator)
 
 ```powershell
-Copy-Item -Recurse -Force "C:\Users\Vini\Dev\App2DAW link\build\App2DAWLink_artefacts\Release\VST3\App2DAW Link.vst3" "C:\Program Files\Common Files\VST3\"
+Copy-Item -Recurse -Force "build\App2DAWLink_artefacts\Release\VST3\App2DAW Link.vst3" "C:\Program Files\Common Files\VST3\"
 ```
 
-Depois, no Ableton: *Preferências → Plug-ins → Use VST3 System Folder* ligado → *Rescan*.
+Then, in Ableton: *Preferences → Plug-ins → Use VST3 System Folder* turned on → *Rescan*.
 
-## Usar no Ableton
+## Using it in Ableton
 
-1. Crie uma **pista de áudio** e coloque o *App2DAW Link* nela.
-2. Em **Fonte**, escolha o app (os que estão tocando aparecem com ●). Também dá para escolher *Todo o sistema*, que captura tudo menos o próprio Ableton, então não há realimentação.
-3. Deixe **Silenciar original** ligado para ouvir só a versão processada.
-4. Para gravar, roteie a saída dessa pista para outra pista de áudio (*Audio From → [pista do plugin] → Post FX*) e grave nela.
-5. **Mixar entrada da pista** soma o que já chega na pista, como um microfone ou guitarra, com o áudio do app. É útil para tocar junto com backing tracks.
+1. Create an **audio track** and put *App2DAW Link* on it.
+2. In **Source**, choose the app (the ones currently playing appear with ●). You can also choose *Whole system*, which captures everything except Ableton itself, so there is no feedback.
+3. Keep **Mute original** on to hear only the processed version.
+4. To record, route this track's output to another audio track (*Audio From → [plugin track] → Post FX*) and record on it.
+5. **Mix track input** adds what already arrives on the track, such as a microphone or guitar, to the app's audio. It is useful for playing along with backing tracks.
 
-A fonte fica salva no projeto pelo nome do executável. Se o app for fechado e aberto de novo, o plugin reconecta sozinho.
+The source is saved in the project by executable name. If the app is closed and opened again, the plugin reconnects by itself.
 
-## Usar standalone
+## Language
 
-Abra `App2DAW Link.exe` e, em *Options → Audio/MIDI Settings*, escolha a placa de som de saída. Selecione o app em **Fonte**. A entrada de áudio do standalone vem desligada da mixagem por padrão (*Mixar entrada da pista*).
+The interface is in **English** by default. Pick **Português (Brasil)** in the language box at the top right of the plugin window; the choice is saved with the project/plugin state. The language setting is shared by all plugin instances in the same host process.
 
-## Ferramentas de teste
+## Using standalone
 
-| Alvo | O que faz |
+Open `App2DAW Link.exe` and, under *Options → Audio/MIDI Settings*, choose the output sound card. Select the app in **Source**. The standalone's audio input is off the mix by default (*Mix track input*).
+
+## Test tools
+
+| Target | What it does |
 |---|---|
-| `a2d_probe` | Testa a captura por processo sem JUCE, incluindo mute e volume no mixer |
-| `a2d_engine_test <arquivo.wav>` | Roda o processador real em tempo real contra um processo tocando o WAV. Verifica captura, silenciar/restaurar e ausência de picos |
-| `a2d_safety_test` | Segurança do volume: duas instâncias, liga/desliga rápido, troca de fonte, app reiniciado, host encerrado à força (vigia), vigia do plugin via `rundll32` e recuperação sem vigia |
-| `a2d_ui_snapshot <saida.png>` | Renderiza a interface em PNG |
+| `a2d_probe` | Tests per-process capture without JUCE, including mute and mixer volume |
+| `a2d_engine_test <file.wav>` | Runs the real processor in real time against a process playing the WAV. Checks capture, mute/restore and absence of peaks |
+| `a2d_safety_test` | Volume safety: two instances, fast on/off, source switching, restarted app, host killed (watchdog), plugin watchdog via `rundll32` and recovery without a watchdog |
+| `a2d_ui_snapshot <output.png>` | Renders the interface to PNG |
 
-Testes manuais que faltam automatizar: trocar o dispositivo de saída padrão com *Silenciar original* ligado, e suspender/retomar o PC.
+Manual tests still to be automated: switching the default output device with *Mute original* on, and suspending/resuming the PC.
 
-## Licença
+## License
 
-A licença do projeto ainda não foi definida. Como o JUCE é usado sob AGPLv3 e o VST3 SDK sob GPLv3, a distribuição precisa de uma licença compatível com GPLv3 e do código-fonte aberto (a recomendação é AGPLv3). Os componentes de terceiros estão em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The project's license has not been defined yet. Since JUCE is used under AGPLv3 and the VST3 SDK under GPLv3, distribution requires a GPLv3-compatible license and open source code (AGPLv3 is recommended). Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Limitações conhecidas
+## Known limitations
 
-- Só Windows 10 2004+ e Windows 11 (a API não existe em versões antigas).
-- Jogos com anti-cheat que protegem o processo podem bloquear a captura. Nesse caso, use *Todo o sistema*.
-- Enquanto *Silenciar original* está ligado, o mixer do Windows mostra o app em 0. Isso é esperado.
-- A latência total é o buffer (padrão 40 ms) mais o buffer da DAW ou placa. Para tocar junto, use 15–25 ms se o sistema aguentar.
+- Windows 10 2004+ and Windows 11 only (the API doesn't exist in older versions).
+- Games with anti-cheat that protect the process may block capture. In that case, use *Whole system*.
+- While *Mute original* is on, the Windows mixer shows the app at 0. This is expected.
+- Total latency is the buffer (default 40 ms) plus the DAW or sound card buffer. To play along, use 15–25 ms if the system can handle it.

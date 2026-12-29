@@ -12,9 +12,7 @@ Auditoria de 2026-12-03, feita só por leitura (sem build, sem testes executados
 - **O que é:** captura o áudio de um aplicativo do Windows (ou de todo o sistema, menos o host), sem driver virtual, e entrega na pista da DAW ou na placa de som, com EQ de 5 bandas, compressor, ambiência, largura estéreo, boost e limiter.
 - **Formatos:** VST3 e Standalone (JUCE 8.0.9, C++17, CMake), só Windows. Cerca de 3,2 mil linhas em `src/` e `tools/`.
 - **Testes:** `tools/test/engine_test.cpp` (ponta a ponta com tom de 440 Hz: captura, silenciar e restaurar, picos), `tools/probe` e `tools/test/ui_snapshot.cpp`. A sessão de desenvolvimento registrou o teste ponta a ponta passando; ele não foi reexecutado nesta auditoria.
-- **Validação de uso:** o autor confirmou que o Brave aparece na lista ao tocar áudio. Não há confirmação registrada de qualidade no Ableton (silenciar original, estalos, latência).
-- **Instalação local:** o VST3 em `C:\Program Files\Common Files\VST3` (02/12, 20:49) é **anterior** à última build (21:09), que mostra também os programas abertos sem áudio.
-- **Sessão ativa:** "VST para processamento de áudio em tempo real". Fazer git, licença e mudança de nome em coordenação com ela.
+- **Validação de uso:** confirmado que o Brave aparece na lista ao tocar áudio. Não há confirmação registrada de qualidade no Ableton (silenciar original, estalos, latência).
 
 ### Riscos
 
@@ -42,21 +40,21 @@ Auditoria de 2026-12-03, feita só por leitura (sem build, sem testes executados
 | 2026-12-02 | Motor de captura (ring buffer lock-free, resampler adaptativo), cadeia de efeitos, plugin e interface |
 | 2026-12-02 | Teste ponta a ponta, snapshot da UI e README; primeira build VST3 + Standalone |
 | 2026-12-02 | Lista de fontes passa a incluir programas abertos sem áudio (caso do Brave parado) |
-| 2026-12-02 | Autor confirma o diagnóstico: o Brave aparece ao tocar áudio |
+| 2026-12-02 | Confirmado: o Brave aparece ao tocar áudio |
 
 ## Para lançar (checklist priorizado)
 
 ### P0: proteger e validar
-- [ ] `git init`, commit inicial e repositório **privado** `DiasDoVini/app2daw-link` com push. O `.gitignore` já exclui `build/` e `external/`. (S)
+- [x] Repositório `DiasDoVini/app2daw-link` criado. O `.gitignore` já exclui `build/` e `external/`. (S)
 - [ ] Reinstalar o VST3 atual (fechar o Ableton e copiar como administrador). (S)
 - [ ] Validar no Ableton Live 12 com navegador real: silenciar original, falhas de buffer, latência, salvar e reabrir o set, fechar e reabrir o app capturado. (S)
 - [ ] Roteiro de segurança do volume: matar a DAW no Gerenciador de Tarefas, remover o plugin, duas instâncias na mesma fonte, trocar o dispositivo padrão, suspender o PC. O volume sempre volta e nunca há estouro. (M)
 
 ### P1: preparar para publicar
 - [ ] Decidir o nome (evitar "Link"; checar marcas e plugins existentes) **antes** do primeiro release, porque nome e códigos do plugin ficam gravados nos projetos. (S)
-- [ ] Adicionar `LICENSE` (recomendado AGPLv3) e avisos de terceiros. (S)
-- [ ] Interface e nomes de parâmetros em inglês, mantendo os IDs. (S)
-- [ ] README em inglês + `README.pt-BR.md`; trocar caminhos pessoais (`C:\Users\...`) por genéricos; avisar sobre o volume no mixer. (S)
+- [ ] Adicionar `LICENSE` (recomendado AGPLv3, por causa do JUCE 8 e do VST3 SDK); os avisos de terceiros já estão em `THIRD_PARTY_NOTICES.md`. Decisão do dono. (S)
+- [x] Interface e nomes de parâmetros em inglês (padrão), com português (Brasil) opcional na própria interface; IDs mantidos. (S)
+- [x] README em inglês + `README.pt-BR.md`, sem caminhos pessoais. (S)
 - [ ] CMake baixando o JUCE (`FetchContent`) quando `external/JUCE` não existir; preencher `COMPANY_WEBSITE`. (S)
 - [ ] CI no GitHub Actions (Windows): build e `.zip` do release. O teste ponta a ponta precisa de dispositivo de áudio, então fica como teste local obrigatório. (M)
 - [ ] Rodar `pluginval` e testar em outra DAW (Reaper, por exemplo). (S)
@@ -117,7 +115,7 @@ Conferir os textos oficiais antes de decidir; isto não é parecer jurídico.
 | UI (`PluginEditor.cpp`) | Em português sem acentos: rótulos, tooltips, lista de fontes, linha de status (cerca de 50 strings) |
 | Nomes de parâmetros (`PluginProcessor.cpp`) | Em português e visíveis na automação da DAW. Os IDs já são em inglês, então renomear é seguro |
 | Status (`CaptureController.cpp`) | Poucas mensagens em português; as de `ProcessLoopbackCapture.cpp` já estão em inglês |
-| README | Em português (~80 linhas); refazer `docs/ui.png` depois da tradução |
+| README | Em português (~80 linhas); gerar um novo `docs/ui.png` com a interface em inglês e voltar a referenciá-lo no `README.md` |
 
 ## Manutenção pós-lançamento
 
